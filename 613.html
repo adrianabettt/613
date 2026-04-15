@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Manual vs Automático - Profª Adriana</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; }
+        .window { width: 500px; background: white; padding: 25px; border-radius: 15px; border-top: 15px solid #8e44ad; box-shadow: 0 10px 25px rgba(0,0,0,0.2); text-align: center; position: relative; }
+        h3 { color: #2c3e50; margin-top: 0; }
+        .fase-badge { background: #8e44ad; color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.8em; font-weight: bold; margin-bottom: 15px; display: inline-block; }
+        
+        .box-aluno { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 10px; padding: 15px; margin-bottom: 15px; }
+        .nota-label { font-size: 0.9em; font-weight: bold; color: #555; }
+        
+        input { padding: 8px; width: 60px; margin: 5px; border: 2px solid #ddd; border-radius: 6px; text-align: center; }
+        input:focus { border-color: #8e44ad; outline: none; }
+        
+        button { background: #8e44ad; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; width: 100%; margin-top: 10px; }
+        button:hover { background: #70368d; transform: scale(1.02); }
+
+        /* Modais Coloridos */
+        .modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 10; color: white; border-radius: 15px; }
+        .modal h2 { font-size: 2em; margin: 0; }
+        .btn-modal { background: white; color: #333; padding: 10px 25px; border-radius: 20px; border: none; font-weight: bold; margin-top: 20px; cursor: pointer; }
+
+        .footer { font-size: 0.7em; margin-top: 20px; color: #999; border-top: 1px solid #eee; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="window">
+    <div id="fase-tag" class="fase-badge">FASE 1: TRABALHO MANUAL</div>
+    <h3 id="titulo-tela">Calcule as Médias</h3>
+    <p id="instrucao" style="font-size: 0.85em; color: #666;">Calcule no papel e digite a média correta para cada aluno.</p>
+
+    <div id="area-alunos">
+        <div class="box-aluno">
+            <span class="nota-label">ALUNO 1:</span> Nota 8.0 e Nota 6.0 <br>
+            <input type="number" id="m1" placeholder="Média?" step="0.1">
+        </div>
+        <div class="box-aluno">
+            <span class="nota-label">ALUNO 2:</span> Nota 5.0 e Nota 4.0 <br>
+            <input type="number" id="m2" placeholder="Média?" step="0.1">
+        </div>
+    </div>
+
+    <button id="btn-acao" onclick="validarManual()">Validar meus cálculos</button>
+
+    <div id="modal-feedback" class="modal">
+        <h2 id="modal-titulo"></h2>
+        <p id="modal-msg"></p>
+        <button class="btn-modal" id="btn-proxima" onclick="mudarParaAutomatico()">Ir para Automação ➔</button>
+    </div>
+
+    <div class="footer">
+        Profª Adriana Bett Terebinto | Disciplina: Informática | © 2026
+    </div>
+</div>
+
+<script>
+    let fase2 = false;
+
+    function validarManual() {
+        let m1 = parseFloat(document.getElementById('m1').value);
+        let m2 = parseFloat(document.getElementById('m2').value);
+
+        // Gabarito manual: Aluno 1 (7.0) | Aluno 2 (4.5)
+        if (m1 === 7 && m2 === 4.5) {
+            exibirModal("CORRETO!", "Você calculou bem! Mas demorou, não foi?", "#27ae60");
+        } else {
+            exibirModal("OPS!", "Algum cálculo está errado. Tente de novo no papel!", "#e74c3c");
+            document.getElementById('btn-proxima').style.display = "none";
+            setTimeout(() => {
+                document.getElementById('modal-feedback').style.display = "none";
+                document.getElementById('btn-proxima').style.display = "block";
+            }, 2000);
+        }
+    }
+
+    function mudarParaAutomatico() {
+        fase2 = true;
+        document.getElementById('modal-feedback').style.display = "none";
+        document.getElementById('fase-tag').innerText = "FASE 2: AUTOMAÇÃO";
+        document.getElementById('fase-tag').style.background = "#27ae60";
+        document.getElementById('titulo-tela').innerText = "Automatizador de Médias";
+        document.getElementById('instrucao').innerText = "Apenas digite as notas. O computador faz o resto!";
+        
+        document.getElementById('area-alunos').innerHTML = `
+            <div class="box-aluno">
+                <span class="nota-label">ALUNO A:</span> 
+                <input type="number" id="a1_n1" placeholder="Nota 1"> 
+                <input type="number" id="a1_n2" placeholder="Nota 2">
+                <div id="res1" style="font-weight:bold; margin-top:5px; font-size:0.9em;"></div>
+            </div>
+            <div class="box-aluno">
+                <span class="nota-label">ALUNO B:</span> 
+                <input type="number" id="a2_n1" placeholder="Nota 1"> 
+                <input type="number" id="a2_n2" placeholder="Nota 2">
+                <div id="res2" style="font-weight:bold; margin-top:5px; font-size:0.9em;"></div>
+            </div>
+        `;
+        
+        let btn = document.getElementById('btn-acao');
+        btn.innerText = "EXECUTAR AUTOMAÇÃO";
+        btn.style.background = "#27ae60";
+        btn.onclick = calcularAutomatico;
+    }
+
+    function calcularAutomatico() {
+        const alunos = [
+            {n1: 'a1_n1', n2: 'a1_n2', out: 'res1'},
+            {n1: 'a2_n1', n2: 'a2_n2', out: 'res2'}
+        ];
+
+        alunos.forEach(aluno => {
+            let v1 = parseFloat(document.getElementById(aluno.n1).value);
+            let v2 = parseFloat(document.getElementById(aluno.n2).value);
+            let display = document.getElementById(aluno.out);
+
+            if (!isNaN(v1) && !isNaN(v2)) {
+                let media = (v1 + v2) / 2;
+                let status = media >= 6 ? "✅ APROVADO" : "❌ REPROVADO";
+                display.innerHTML = `Média: ${media.toFixed(1)} | ${status}`;
+                display.style.color = media >= 6 ? "#27ae60" : "#e74c3c";
+            }
+        });
+    }
+
+    function exibirModal(titulo, msg, cor) {
+        const modal = document.getElementById('modal-feedback');
+        document.getElementById('modal-titulo').innerText = titulo;
+        document.getElementById('modal-msg').innerText = msg;
+        modal.style.background = cor;
+        modal.style.display = "flex";
+    }
+</script>
+
+</body>
+</html>
